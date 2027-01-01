@@ -1,1 +1,276 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ИСТ. КРИЗИС — тренажёр ЦЭ по истории</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="sparks-canvas"></canvas>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== 01. ВХОД ==================== -->
+    <section id="view-onboarding" class="view">
+      <header class="topbar">
+        <div class="brand">ИСТ. КРИЗИС</div>
+        <button class="subject-pill" data-action="toggle-subject-menu">
+          <span class="subject-label">История</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </header>
+
+      <div class="hero-dark-card onboarding-card">
+        <svg class="hero-star star-top-right" viewBox="0 0 120 120" fill="none">
+          <path d="M60 4 C62 42 78 58 116 60 C78 62 62 78 60 116 C58 78 42 62 4 60 C42 58 58 42 60 4 Z" fill="#38B6E8"/>
+        </svg>
+        <div class="onboarding-text">
+          <h1>ПРИВЕТ!<br>ДАВАЙ<br>НАЙДЁМ ТЕБЯ В<br>СПИСКЕ<br>УЧЕНИКОВ</h1>
+          <p id="onboarding-user-hint" class="onboarding-hint">Тренажёр ЦЭ и ЦТ по истории</p>
+        </div>
+      </div>
+
+      <div class="onboarding-actions">
+        <button id="btn-start-tg" class="btn btn-cyan btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Войти через Telegram</span>
+        </button>
+        <button id="btn-start-guest" class="btn-text">Продолжить без входа</button>
+      </div>
+    </section>
+
+    <!-- ==================== 02. ГЛАВНАЯ (ДОМАШКИ) ==================== -->
+    <section id="view-home" class="view">
+      <header class="topbar">
+        <div class="brand">ИСТ. КРИЗИС</div>
+        <button class="subject-pill" data-action="toggle-subject-menu">
+          <span class="subject-label">История</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </header>
+
+      <div class="goal-card">
+        <div class="goal-head">
+          <span class="goal-label">ЦЕЛЬ НЕДЕЛИ</span>
+          <span id="home-goal-left" class="goal-left">350 осталось</span>
+        </div>
+        <div class="goal-numbers">
+          <span id="home-goal-current" class="goal-big">0</span><span id="home-goal-max" class="goal-max">/350</span>
+        </div>
+        <div id="home-goal-segments" class="segmented-bar"></div>
+        <p class="goal-note">В цель входят правильные ответы в тренировке и завершённых домашних работах.</p>
+        <button id="btn-quick-start" class="btn btn-cyan btn-md">Приступить к выполнению</button>
+      </div>
+
+      <h2 class="section-title">ДОМАШНИЕ ЗАДАНИЯ</h2>
+      <div id="homework-list" class="homework-list"></div>
+
+      <h2 class="section-title">РЕЙТИНГ ДОМАШКИ</h2>
+      <p class="section-subtitle">В зачёт идёт первая попытка текущей основной домашки</p>
+
+      <div class="podium-card">
+        <div id="mini-podium" class="podium-grid"></div>
+        <div id="mini-user-rank" class="mini-rank-row">Ты · 14 место · 0%</div>
+        <button id="btn-open-rating" class="btn btn-dark btn-md">Смотреть весь рейтинг</button>
+      </div>
+    </section>
+
+    <!-- ==================== 03. ТРЕНИРОВКА ==================== -->
+    <section id="view-training" class="view">
+      <header class="topbar">
+        <div class="brand">ИСТ. КРИЗИС</div>
+        <button class="subject-pill" data-action="toggle-subject-menu">
+          <span class="subject-label">История</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+      </header>
+
+      <div class="training-head">
+        <h1 class="page-title">ТРЕНИРОВКА</h1>
+        <div class="training-goal-mini">
+          <div id="training-goal-ratio" class="ratio-val">0/350</div>
+          <div class="ratio-sub">Твоя цель на неделю</div>
+        </div>
+      </div>
+
+      <div class="field-caption">Выбери тему:</div>
+
+      <button id="btn-all-topics" class="all-topics-card active" type="button">
+        <span class="check-box checked">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </span>
+        <span class="all-topics-copy">
+          <span class="all-topics-title">ВСЕ ТЕМЫ</span>
+          <span class="all-topics-sub">Тренировать все темы сразу</span>
+        </span>
+      </button>
+
+      <div class="field-caption">Или выбери темы:</div>
+      <div id="topics-grid" class="topics-grid"></div>
+
+      <div class="training-cta-wrap">
+        <button id="btn-start-training" class="btn btn-cyan btn-lg">Начать тренировку</button>
+      </div>
+    </section>
+
+    <!-- ==================== 04/05. ЗАДАНИЕ ==================== -->
+    <section id="view-quiz" class="view">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-quiz-back" class="icon-back-btn" aria-label="Назад">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="brand">ИСТ. КРИЗИС</div>
+        </div>
+        <div id="quiz-counter" class="quiz-counter">01/10</div>
+      </header>
+
+      <div id="question-card" class="question-dark-card">
+        <div class="question-meta">
+          <span id="quiz-meta-left">ТЕМА · ЗАДАНИЕ 1 ИЗ 10</span>
+          <span id="quiz-meta-right">0% ПРОЙДЕНО</span>
+        </div>
+        <div id="quiz-segments" class="segmented-bar"></div>
+        <div id="quiz-type-badge" class="quiz-type-badge hidden"></div>
+        <div id="quiz-image-wrap" class="quiz-image-wrap hidden">
+          <img id="quiz-image" alt="Иллюстрация к заданию" />
+          <span class="zoom-hint">Нажми, чтобы увеличить</span>
+        </div>
+        <div id="quiz-question-text" class="question-text"></div>
+      </div>
+
+      <!-- Плашка ВЕРНО! / НЕВЕРНО -->
+      <div id="feedback-slot" class="feedback-slot"></div>
+
+      <!-- Варианты или поле ввода -->
+      <div id="quiz-options" class="options-list"></div>
+
+      <!-- Пояснение после ответа -->
+      <div id="quiz-explanation" class="explanation-box hidden"></div>
+
+      <div class="quiz-footer">
+        <button id="btn-submit-answer" class="btn btn-muted btn-lg" disabled>Ответить</button>
+        <button id="btn-open-report" class="report-link" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span>Сообщить об ошибке</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 06. РЕЗУЛЬТАТ ==================== -->
+    <section id="view-result" class="view">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-result-back" class="icon-back-btn" aria-label="Назад">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="brand">ИСТ. КРИЗИС</div>
+        </div>
+      </header>
+
+      <div class="hero-dark-card result-card">
+        <svg class="hero-star star-bottom-right" viewBox="0 0 120 120" fill="none">
+          <path d="M60 4 C62 42 78 58 116 60 C78 62 62 78 60 116 C58 78 42 62 4 60 C42 58 58 42 60 4 Z" fill="#38B6E8"/>
+        </svg>
+        <div>
+          <div id="result-kicker" class="result-kicker">ТРЕНИРОВКА</div>
+          <h1 class="result-title">РЕЗУЛЬТАТ</h1>
+        </div>
+        <div class="result-score-wrap">
+          <div id="result-percent" class="result-percent">0%</div>
+          <div id="result-fraction" class="result-fraction">0 из 10</div>
+        </div>
+        <div class="result-badges">
+          <div id="result-best-badge" class="pill-dark-soft">Лучший результат: 0%</div>
+          <div id="result-goal-badge" class="pill-cyan-solid">+0 к цели недели</div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-retry-quiz" class="btn btn-cyan btn-lg">Решить ещё раз</button>
+        <button id="btn-review-mistakes" class="btn btn-dark btn-md hidden">Разобрать ошибки</button>
+        <button id="btn-back-home" class="btn-text">К домашним работам</button>
+      </div>
+    </section>
+
+    <!-- ==================== 07. РЕЙТИНГ ==================== -->
+    <section id="view-rating" class="view view-rating">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-rating-back" class="icon-back-btn" aria-label="Назад">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="brand">ИСТ. КРИЗИС</div>
+        </div>
+      </header>
+
+      <h1 class="page-title rating-title">РЕЙТИНГ ДОМАШКИ</h1>
+
+      <div id="full-podium" class="podium-grid podium-full"></div>
+      <div id="rating-list" class="rating-list"></div>
+
+      <button id="btn-rating-more" class="btn-text rating-more-btn">Показать ещё</button>
+
+      <p class="rating-footnote">
+        В зачёт идёт результат первой завершённой попытки по текущей основной домашке. Повторы и тренировки место не меняют; с новой домашкой рейтинг начинается заново.
+      </p>
+
+      <div id="sticky-my-rank" class="sticky-rank-bar">
+        <span id="sticky-rank-left">14 · Ты · 14 место</span>
+        <span id="sticky-rank-right">0%</span>
+      </div>
+    </section>
+
+    <!-- ==================== ПЛАВАЮЩИЙ ТАББАР ==================== -->
+    <nav id="bottom-nav" class="bottom-nav hidden">
+      <button class="nav-pill active" data-tab="home" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Домашние задания</span>
+      </button>
+      <button class="nav-pill" data-tab="training" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>Тренировка</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== МЕНЮ ВЫБОРА РАЗДЕЛА ==================== -->
+  <div id="subject-menu" class="dropdown-backdrop hidden">
+    <div class="dropdown-card">
+      <div class="dropdown-title">Раздел истории</div>
+      <button class="dropdown-item active" data-subject="all" data-label="История">Все разделы истории</button>
+      <button class="dropdown-item" data-subject="belarus" data-label="Беларусь">История Беларуси</button>
+      <button class="dropdown-item" data-subject="world" data-label="Всемирная">Всемирная история</button>
+    </div>
+  </div>
+
+  <!-- ==================== ШТОРКА «СООБЩИТЬ ОБ ОШИБКЕ» ==================== -->
+  <div id="report-modal" class="sheet-backdrop hidden">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title">СООБЩИТЬ ОБ ОШИБКЕ</h3>
+      <label class="sheet-label" for="report-comment">Комментарий</label>
+      <textarea id="report-comment" class="sheet-textarea" rows="4" placeholder="Комментарий (необязательно)"></textarea>
+      <button id="btn-send-report" class="btn btn-cyan btn-lg">Отправить</button>
+      <button id="btn-close-report" class="btn-text sheet-cancel">Отмена</button>
+    </div>
+  </div>
+
+  <!-- ==================== ЗУМ КАРТИНКИ ==================== -->
+  <div id="image-modal" class="sheet-backdrop hidden">
+    <div class="image-zoom-box">
+      <img id="zoomed-image" alt="Увеличенное изображение" />
+      <button id="btn-close-image" class="btn btn-dark btn-md">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
